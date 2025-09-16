@@ -49,20 +49,27 @@ public partial class DebugGUIExamples : Node
     [DebugGUIPrint, DebugGUIGraph(group: 1, r: 0, g: 1, b: 0)]
     float mouseY;
 
-    Queue<double> deltaTimeBuffer = new();
+    List<double> deltaTimeBuffer = new( 15 );
+    int _dtIndex = 0;
+
     double smoothDeltaTime => deltaTimeBuffer.Sum() / deltaTimeBuffer.Count;
     float time;
     float physicsTime;
     bool wasMouseDown;
 
+    public DebugGUIExamples()
+    {
+        // Pre-fill our delta time buffer
+        for (int i = 0; i < deltaTimeBuffer.Capacity; i++)
+        {
+            deltaTimeBuffer.Add(1.0 / 60.0);
+        }
+    }
+
     public override void _Ready()
     {
-        
+
         // Init smooth DT
-        for (int i = 0; i < 10; i++)
-        {
-            deltaTimeBuffer.Enqueue(0);
-        }
 
         // Log (as opposed to LogPersistent) will disappear automatically after some time.
         DebugGUI.Log("Hello! I will disappear after some time!");
@@ -77,9 +84,10 @@ public partial class DebugGUIExamples : Node
     {
         time += (float)delta;
 
+        _dtIndex = (_dtIndex + 1) % deltaTimeBuffer.Capacity;
+
         // Update smooth delta time queue
-        deltaTimeBuffer.Dequeue();
-        deltaTimeBuffer.Enqueue(delta);
+        deltaTimeBuffer[_dtIndex++] = delta;
 
         // Update the fields our attributes are graphing
         SinField = Mathf.Sin(time * 6);

@@ -16,11 +16,20 @@ namespace WeavUtils
             return base.GetRect();
         }
 
+        bool _ctrlPressed = false;
+
         public override void _Input(InputEvent @event)
         {
+            if (@event is InputEventKey ek)
+            {
+                _ctrlPressed = ek.CtrlPressed;
+            }
+
             if (@event is InputEventMouseButton mb)
             {
-                if (!dragInProgress && mb.Pressed && mb.ButtonIndex == MouseButton.Middle)
+                if (!dragInProgress && mb.Pressed &&
+                    (( mb.ButtonIndex == MouseButton.Middle ) ||
+                     ( _ctrlPressed && mb.ButtonIndex == MouseButton.Left )))
                 {
                     if (GetRect().HasPoint(mb.Position))
                     {
